@@ -339,7 +339,7 @@ const WorldMap = {
       GLX.drawMesh(this.pedestal, M4.trans(n.x, n.y, n.z), { tint, outline: ol, emis: open && !cleared ? 0.25 + Math.sin(t * 4 + i) * 0.12 : 0 });
       if (!open) GLX.drawMesh(this.lock, M4.trs(n.x, n.y + 1.3, n.z, 0, 0.4, 0), { outline: ol });
       if (cleared) GLX.drawMesh(this.star, M4.trs(n.x + 3.4, n.y + 5.6 + Math.sin(t * 2 + i) * 0.4, n.z, 0, t * 1.5 + i, 0), { emis: 0.7, outline: ol });
-      if (i === sel && !view.menu) GLX.drawMesh(this.arrow, M4.trs(n.x, n.y + 11.5 + Math.sin(t * 5) * 0.9, n.z, 0, t * 2, 0), { emis: 0.85, outline: ol });
+      if (i === sel && !view.menu) GLX.drawMesh(this.arrow, M4.trs(n.x, n.y + 15.5 + Math.sin(t * 5) * 0.9, n.z, 0, t * 2, 0), { emis: 0.85, outline: ol });
     });
     // 비행선 함대와 구름
     const F = this.nodes[4];
@@ -357,7 +357,7 @@ const WorldMap = {
       if (mv) { const dx = p.dx * this.moveDir, dz = p.dz * this.moveDir; if (Math.abs(dx) + Math.abs(dz) > 1e-4) yaw = Math.atan2(-dz, dx); }
       this.yaw = this.yaw === undefined ? yaw : this.yaw + Math.atan2(Math.sin(yaw - this.yaw), Math.cos(yaw - this.yaw)) * Math.min(1, dt * 12);
       const base = M4.trs(p.x, p.y + hop, p.z, 0, this.yaw, 0, 0.9);
-      drawWormModel(base, { skin: 'player', frame: mv ? (Math.sin(t * 11) > 0 ? 'jump' : 'walk2') : 'idle', t, blink: this.idleT % 3.4 > 3.25, outline: mode === 'clean' ? 0.24 : 0 });
+      drawWormModel(base, { skin: 'hero', frame: mv ? (Math.sin(t * 11) > 0 ? 'jump' : 'walk2') : 'idle', t, blink: this.idleT % 3.4 > 3.25, outline: mode === 'clean' ? 0.24 : 0 });
     }
     // 바다 (반투명 → 얕은 바닥이 비친다)
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);

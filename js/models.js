@@ -74,6 +74,44 @@ const Models = {
       this.worm[name] = { body: mk(body), head: head(false), blink: head(true) };
     }
 
+    // ── 월드맵의 주인공: 머리가 크고 눈이 반짝이는 2등신 지렁이 + 코만도의 X자 탄띠 ──
+    {
+      const P = BODY_PAL.player, gp = SKINS.player.gp, belt = '#6e4424', brass = '#f2c84a', tip = '#b8642a', blush = '#ff6f96';
+      const b = G();
+      b.sphere(T(-6.4, 2.7, 0), P.d, 0.85, 8).sphere(T(-5.3, 1.7, 0), P.d, 1.35, 8).sphere(T(-3.6, 1.9, 0), P.s, 2.1, 10)      // 끝이 살짝 말려 올라간 꼬리
+        .sphere(M4.trs(0, 4.0, 0, 0, 0, 0, 3.4, 4.0, 3.3), P.b, 1, 14)                                                           // 통통한 몸
+        .sphere(M4.trs(1.4, 3.6, 0, 0, 0, 0, 2.2, 3.0, 2.4), P.l, 1, 10);                                                         // 밝은 배
+      for (const s of [-1, 1]) {          // 탄띠 두 줄: 기울인 고리 둘이 가슴과 등에서 X자로 엇갈린다
+        const ring = M4.mul(T(0, 4.1, 0), M4.rotX(s * 0.62));
+        b.cyl(M4.mul(ring, T(0, -0.7, 0)), belt, 3.72, 3.72, 1.4, 18, false);
+        for (const th of [-1.5, -1.0, -0.5, 0.5, 1.0, 1.5]) {                              // 꽂아 둔 총알 (앞 · 옆)
+          const at = M4.mul(ring, T(Math.cos(th) * 3.84, -0.52, Math.sin(th) * 3.84));
+          b.cyl(at, brass, 0.3, 0.3, 0.8, 6).cyl(M4.mul(at, T(0, 0.8, 0)), tip, 0.3, 0.17, 0.3, 6);
+        }
+      }
+      b.sphere(M4.trs(3.72, 4.1, 0, 0, 0, 0, 0.5, 0.8, 0.8), brass, 1, 8);                                                         // 엇갈리는 자리의 버클
+      const head = (blink) => {
+        const h = G();
+        h.sphere(M4.scale(3.9, 3.7, 3.95), P.b, 1, 16).sphere(M4.trs(2.0, -1.7, 0, 0, 0, 0, 1.9, 1.4, 2.3), P.l, 1, 10);           // 큰 머리 + 밝은 주둥이
+        for (const s of [-1, 1]) {
+          if (blink) {                    // 감은 눈: ∧ 모양으로 웃는다
+            for (const d of [-1, 1]) h.box(M4.trs(3.45, 0.35, s * 1.6 + d * 0.42, d * 0.6), P.k, 0.9, 0.38, 1.05);
+          } else {                        // 뜬 눈: 세로로 긴 큰 눈동자 + 반짝이는 점 둘
+            h.sphere(M4.trs(2.75, 0.3, s * 1.62, 0, 0, 0, 1.0, 1.32, 1.3), P.w, 1, 12);
+            h.sphere(M4.trs(3.38, 0.25, s * 1.6, 0, 0, 0, 0.56, 1.04, 0.98), P.p, 1, 10);
+            h.sphere(T(3.78, 0.75, s * 1.6 + 0.36), P.w, 0.4, 8).sphere(T(3.86, -0.17, s * 1.6 - 0.28), P.w, 0.2, 6);
+          }
+          h.sphere(M4.trs(2.5, -1.25, s * 2.68, 0, 0, 0, 0.6, 0.48, 0.66), blush, 1, 8);                                            // 볼 터치
+        }
+        h.sphere(M4.trs(3.72, -1.85, 0, 0, 0, 0, 0.3, 0.36, 0.56), P.m, 1, 8);                                                     // 작은 입
+        h.cyl(T(0, 1.75, 0), gp.h, 3.58, 2.84, 1.0, 16, false);                                                                   // 머리띠
+        h.sphere(T(-3.35, 2.2, 0), gp.H, 0.8, 8);                                                                                   //  매듭과 뒤로 날리는 끈
+        h.box(M4.trs(-5.0, 2.1, 0.8, 0, 0.3, 0.35), gp.H, 3.0, 1.0, 0.4).box(M4.trs(-5.2, 1.3, -0.6, 0, -0.2, -0.3), gp.h, 3.2, 1.0, 0.4);
+        return mk(h);
+      };
+      this.worm.hero = { body: mk(b), head: head(false), blink: head(true), hx: 0.9, hy: 10.4 };
+    }
+
     // ── 손에 든 무기 (손잡이가 원점, +x 방향이 총구) ──
     const dark = '#2e3038', steel = '#8a8f9c', wood = '#8a5a30', olive = '#5d7f3a';
     const tube = (g, len, r, col, x0 = 0) => g.cyl(M4.trs(x0, 0, 0, 0, 0, -Math.PI / 2), col, r, r, len, 10);
