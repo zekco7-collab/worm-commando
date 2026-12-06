@@ -2,6 +2,7 @@
 // ─────────────────────────────────────────────────────────────
 //  3D 모델 (코드로 생성). 모델 공간: x = 앞(오른쪽), y = 위, z = 화면 앞쪽. 단위 = 게임 픽셀
 //   웜은 몸통 / 머리(뜬 눈 · 감은 눈) 메시로 나눠 굽고, 그릴 때 따로 움직여 애니메이션한다.
+//   지렁이의 생김새는 2D 도트 그림(sprites.js 의 WORM_FRAMES)을 그대로 입체로 옮긴 것이다.
 // ─────────────────────────────────────────────────────────────
 const Models = {
   ready: false, worm: {}, held: {}, proj: {}, item: {}, misc: {},
@@ -45,72 +46,38 @@ const Models = {
         this.worm[name] = { body: mk(b), head: hd(false), blink: hd(true), hx: 6.6, hy: 4.3 };
         continue;
       }
+      // 지렁이: 2D 도트 그림과 같은 모양 — 곧게 선 몸통 위에 머리가 그대로 이어지고(목 없음), 꼬리는 땅에 누워 뒤로 뻗는다
       const body = G();
-      body.sphere(T(-5.4, 1.3, 0), P.d, 1.3, 8).sphere(T(-3.8, 1.7, 0), P.d, 1.8, 10).sphere(T(-2.0, 2.3, 0), P.s, 2.3, 10)
-        .sphere(T(-0.4, 3.7, 0), P.b, 2.7, 12).sphere(T(0.5, 5.7, 0), P.b, 2.9, 12)
-        .sphere(M4.trs(1.6, 5.2, 0, 0, 0, 0, 1.6, 2.2, 2.0), P.l, 1, 10);                       // 밝은 배
+      body.sphere(T(-8.3, 0.85, 0), P.d, 0.7, 6).sphere(T(-7.3, 1.05, 0), P.d, 1.05, 8).sphere(T(-5.9, 1.4, 0), P.s, 1.4, 8)        // 꼬리 (끝으로 갈수록 가늘고 어둡다)
+        .sphere(T(-4.1, 1.8, 0), P.b, 1.8, 10).sphere(T(-2.0, 2.35, 0), P.b, 2.35, 10)
+        .sphere(T(0.3, 2.95, 0), P.b, 2.95, 12).cyl(T(0.3, 2.95, 0), P.b, 2.95, 2.95, 4.6, 14, false);                              // 둥근 밑동 + 몸통 기둥
       if (sk.vest) {
-        body.cyl(T(0.4, 4.3, 0), sk.vest.a, 3.15, 3.2, 2.6, 12, false);
-        body.cyl(T(0.4, 5.3, 0), sk.vest.A, 3.3, 3.3, 0.6, 12, false);
+        body.cyl(T(0.3, 3.4, 0), sk.vest.a, 3.12, 3.12, 2.9, 14, false);
+        body.cyl(T(0.3, 5.9, 0), sk.vest.A, 3.24, 3.24, 0.6, 14, false);
       }
       const head = (blink) => {
         const h = G();
-        h.sphere(I, P.b, 3.3, 14).sphere(M4.trs(1.2, -0.9, 0, 0, 0, 0, 2.3, 1.9, 2.5), P.l, 1, 10);     // 머리 + 밝은 주둥이
+        h.cyl(T(0, -3.4, 0), P.b, 3.05, 3.05, 4.9, 14, false).sphere(M4.trs(0, 1.5, 0, 0, 0, 0, 3.05, 1.6, 3.05), P.b, 1, 14, 0, 0.5);   // 몸통에서 이어지는 머리 + 납작한 정수리
+        h.sphere(M4.trs(-0.9, 1.75, 0, 0, 0, 0, 1.9, 1.3, 2.0), P.l, 1, 8, 0, 0.5);                                                    //  정수리의 밝은 반사
         for (const s of [-1, 1]) {
-          if (blink) h.box(M4.trs(2.75, 0.8, s * 1.4, 0, s * 0.35, 0), P.k, 0.6, 0.35, 1.5);
-          else { h.sphere(T(2.2, 0.85, s * 1.4), P.w, 1.25, 10); h.sphere(T(3.05, 0.9, s * 1.5), P.p, 0.62, 8); }
+          if (blink) h.box(T(2.85, 0.1, s * 1.3), P.k, 0.6, 0.36, 1.3);
+          else { h.sphere(T(2.3, 0.1, s * 1.3), P.w, 1.08, 10); h.sphere(T(3.02, -0.12, s * 1.42), P.p, 0.6, 8); }                      // 흰자 + 앞 · 아래로 쏠린 눈동자
         }
-        h.sphere(M4.trs(3.0, -1.35, 0, 0, 0, 0, 0.55, 0.3, 0.9), P.m, 1, 8);                    // 입
+        h.sphere(M4.trs(2.86, -2.0, 0, 0, 0, 0, 0.3, 0.3, 0.95), P.m, 1, 8);                    // 입
         if (sk.gear === 'helmet') {
-          h.sphere(T(-0.15, 0.5, 0), sk.gp.h, 3.72, 14, 0, 0.5);
-          h.cyl(T(-0.15, 0.35, 0), sk.gp.H, 4.0, 3.9, 0.6, 14);
-          h.sphere(T(1.1, 3.2, 0), sk.gp.H, 0.7, 6);
+          h.sphere(M4.trs(0, 1.25, 0, 0, 0, 0, 3.42, 2.35, 3.42), sk.gp.h, 1, 14, 0, 0.5);
+          h.cyl(T(0, 1.05, 0), sk.gp.H, 3.7, 3.6, 0.55, 14);
+          h.sphere(T(1.0, 3.3, 0), sk.gp.H, 0.65, 6);
         } else {      // 머리띠 + 뒤로 날리는 끈
-          h.cyl(T(0, 1.15, 0), sk.gp.h, 3.42, 3.3, 1.2, 14, false);
-          h.box(M4.trs(-4.3, 1.5, 0.7, 0, 0.3, 0.35), sk.gp.H, 2.6, 0.9, 0.4).box(M4.trs(-4.5, 0.9, -0.5, 0, -0.2, -0.3), sk.gp.h, 2.8, 0.9, 0.4);
+          h.cyl(T(0, 1.2, 0), sk.gp.h, 3.18, 2.92, 0.95, 14, false);
+          h.sphere(T(-3.1, 1.65, 0), sk.gp.H, 0.7, 6);
+          h.box(M4.trs(-4.5, 1.9, 0.7, 0, 0.3, 0.35), sk.gp.H, 2.8, 0.9, 0.4).box(M4.trs(-4.7, 1.2, -0.5, 0, -0.2, -0.3), sk.gp.h, 3.0, 0.9, 0.4);
         }
         return mk(h);
       };
-      this.worm[name] = { body: mk(body), head: head(false), blink: head(true) };
+      this.worm[name] = { body: mk(body), head: head(false), blink: head(true), wx: 0.3, wy: 9.0 };
     }
 
-    // ── 월드맵의 주인공: 머리가 크고 눈이 반짝이는 2등신 지렁이 + 코만도의 X자 탄띠 ──
-    {
-      const P = BODY_PAL.player, gp = SKINS.player.gp, belt = '#6e4424', brass = '#f2c84a', tip = '#b8642a', blush = '#ff6f96';
-      const b = G();
-      b.sphere(T(-6.4, 2.7, 0), P.d, 0.85, 8).sphere(T(-5.3, 1.7, 0), P.d, 1.35, 8).sphere(T(-3.6, 1.9, 0), P.s, 2.1, 10)      // 끝이 살짝 말려 올라간 꼬리
-        .sphere(M4.trs(0, 4.0, 0, 0, 0, 0, 3.4, 4.0, 3.3), P.b, 1, 14)                                                           // 통통한 몸
-        .sphere(M4.trs(1.4, 3.6, 0, 0, 0, 0, 2.2, 3.0, 2.4), P.l, 1, 10);                                                         // 밝은 배
-      for (const s of [-1, 1]) {          // 탄띠 두 줄: 기울인 고리 둘이 가슴과 등에서 X자로 엇갈린다
-        const ring = M4.mul(T(0, 4.1, 0), M4.rotX(s * 0.62));
-        b.cyl(M4.mul(ring, T(0, -0.7, 0)), belt, 3.72, 3.72, 1.4, 18, false);
-        for (const th of [-1.5, -1.0, -0.5, 0.5, 1.0, 1.5]) {                              // 꽂아 둔 총알 (앞 · 옆)
-          const at = M4.mul(ring, T(Math.cos(th) * 3.84, -0.52, Math.sin(th) * 3.84));
-          b.cyl(at, brass, 0.3, 0.3, 0.8, 6).cyl(M4.mul(at, T(0, 0.8, 0)), tip, 0.3, 0.17, 0.3, 6);
-        }
-      }
-      b.sphere(M4.trs(3.72, 4.1, 0, 0, 0, 0, 0.5, 0.8, 0.8), brass, 1, 8);                                                         // 엇갈리는 자리의 버클
-      const head = (blink) => {
-        const h = G();
-        h.sphere(M4.scale(3.9, 3.7, 3.95), P.b, 1, 16).sphere(M4.trs(2.0, -1.7, 0, 0, 0, 0, 1.9, 1.4, 2.3), P.l, 1, 10);           // 큰 머리 + 밝은 주둥이
-        for (const s of [-1, 1]) {
-          if (blink) {                    // 감은 눈: ∧ 모양으로 웃는다
-            for (const d of [-1, 1]) h.box(M4.trs(3.45, 0.35, s * 1.6 + d * 0.42, d * 0.6), P.k, 0.9, 0.38, 1.05);
-          } else {                        // 뜬 눈: 세로로 긴 큰 눈동자 + 반짝이는 점 둘
-            h.sphere(M4.trs(2.75, 0.3, s * 1.62, 0, 0, 0, 1.0, 1.32, 1.3), P.w, 1, 12);
-            h.sphere(M4.trs(3.38, 0.25, s * 1.6, 0, 0, 0, 0.56, 1.04, 0.98), P.p, 1, 10);
-            h.sphere(T(3.78, 0.75, s * 1.6 + 0.36), P.w, 0.4, 8).sphere(T(3.86, -0.17, s * 1.6 - 0.28), P.w, 0.2, 6);
-          }
-          h.sphere(M4.trs(2.5, -1.25, s * 2.68, 0, 0, 0, 0.6, 0.48, 0.66), blush, 1, 8);                                            // 볼 터치
-        }
-        h.sphere(M4.trs(3.72, -1.85, 0, 0, 0, 0, 0.3, 0.36, 0.56), P.m, 1, 8);                                                     // 작은 입
-        h.cyl(T(0, 1.75, 0), gp.h, 3.58, 2.84, 1.0, 16, false);                                                                   // 머리띠
-        h.sphere(T(-3.35, 2.2, 0), gp.H, 0.8, 8);                                                                                   //  매듭과 뒤로 날리는 끈
-        h.box(M4.trs(-5.0, 2.1, 0.8, 0, 0.3, 0.35), gp.H, 3.0, 1.0, 0.4).box(M4.trs(-5.2, 1.3, -0.6, 0, -0.2, -0.3), gp.h, 3.2, 1.0, 0.4);
-        return mk(h);
-      };
-      this.worm.hero = { body: mk(b), head: head(false), blink: head(true), hx: 0.9, hy: 10.4 };
-    }
 
     // ── 손에 든 무기 (손잡이가 원점, +x 방향이 총구) ──
     const dark = '#2e3038', steel = '#8a8f9c', wood = '#8a5a30', olive = '#5d7f3a';
@@ -222,8 +189,8 @@ function drawWormModel(base, a) {
   const o = { flash: a.flash || 0, outline: a.outline || 0, tint: a.tint, alpha: a.alpha, emis: a.emis };
   const body = M4.mul(base, M4.mul(M4.rotZ(lean), M4.scale(sx, sy, 1)));
   GLX.drawMesh(W.body, body, o);
-  // 머리 위치: 지렁이는 몸 위(0.9, 9), 다른 벌레는 모델에 적힌 자리 (머리가 덜 까딱거린다)
-  const bug = W.hx !== undefined, HX = bug ? W.hx : 0.9, HY = bug ? W.hy : 9.0, q = bug ? 0.35 : 1;
+  // 머리 위치: 모델에 적힌 자리. 지렁이는 머리가 몸통에서 그대로 이어지므로 조금만 까딱거린다 (다른 벌레는 더 적게)
+  const bug = W.hx !== undefined, HX = bug ? W.hx : W.wx, HY = bug ? W.hy : W.wy, q = bug ? 0.35 : 0.5;
   const head = M4.mulAll(base, M4.rotZ(lean), M4.trans(HX * sx + hx * q, HY * sy + hy * q, 0), M4.rotZ(tilt * q));
   GLX.drawMesh(a.blink ? W.blink : W.head, head, o);
 }
